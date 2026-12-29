@@ -98,12 +98,22 @@ def process_charging_station(station):
     sum_connectors = 0
     count_connectors_not_offline = 0
     output_wattage_for_all_stations = []
+    restricted_devices = 0
     for device in charging_devices:
         r_sum_connectors, r_charging_point_id, charging_point_name, r_cnt_connectors_offline, output_wattages = process_charging_device(
             device, station_name)
+        if "(accès restreint)" in charging_point_name.casefold():
+            restricted_devices += 1
         sum_connectors += r_sum_connectors
         count_connectors_not_offline += r_cnt_connectors_offline
         output_wattage_for_all_stations.extend(output_wattages)
+
+    # A single GeoJSON feature represents all devices at the station.
+    if restricted_devices:
+        if restricted_devices == len(charging_devices):
+            properties["access"] = "private"
+        else:
+            logger.warning("Mixed access at '%s'; verify access before importing.", station_name)
 
     if count_connectors_not_offline == 0:
         logger.warning(
