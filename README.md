@@ -69,6 +69,13 @@ The import process is documented on the [OpenStreetMap Wiki Page](https://wiki.o
    ]
 }
 ```
+## Restricted access
+
+The converter sets `access=private` when every device at a station has
+`(accès restreint)` in its name (case-insensitive). If only some devices
+carry the marker, it logs a warning and leaves the station's access unset.
+Check local access rules before importing.
+
 ## Usage
 
 ### Preparing the data
